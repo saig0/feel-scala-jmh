@@ -92,6 +92,21 @@ class ParserBenchmark {
     engine.parseExpression("""contains(x, "camunda")""")
   }
 
+  @Benchmark
+  def stringLiteral(): Any = {
+    engine.parseExpression(""""camunda"""")
+  }
+
+  @Benchmark
+  def stringLiteralWithEscapeSequence(): Any = {
+    engine.parseExpression(""""line 1\nline 2"""")
+  }
+
+  @Benchmark
+  def unaryTestsStringList(): Any = {
+    engine.parseUnaryTests(""""gold","silver","bronze"""")
+  }
+
 }
 
 object ParserBenchmark {
