@@ -1,0 +1,53 @@
+name: Run benchmark for a FEEL-Scala version
+on:
+  workflow_dispatch:
+    inputs:
+      feel-version:
+        description: 'FEEL-Scala version to benchmark (e.g. 1.19.0), overrides the version in the pom'
+        required: true
+        type: string
+
+jobs:
+  benchmark:
+    name: Benchmark FEEL-Scala ${{ inputs.feel-version }}
+    runs-on: ubuntu-latest
+    env:
+      FEEL_VERSION: ${{ inputs.feel-version }}
+    steps:
+    - name: Validate version
+      run: |
+        if ! [[ "$FEEL_VERSION" =~ ^[0-9A-Za-z][0-9A-Za-z._-]*$ ]]; then
+          echo "::error::Invalid FEEL-Scala version: '$FEEL_VERSION'"
+          exit 1
+        fi
+
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    - name: Java setup
+      uses: actions/setup-java@v6
+      with:
+        distribution: 'temurin'
+        java-version: 17
+
+    - name: Cache
+      uses: actions/cache@v6
+      with:
+        path: ~/.m2/repository
+        key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+        restore-keys: |
+          ${{ runner.os }}-maven-
+
+    - name: Build with FEEL-Scala ${{ inputs.feel-version }}
+      run: mvn -B clean verify -Dfeel.version="$FEEL_VERSION"
+
+    - name: Run Benchmark
+      run: java -jar target/benchmarks.jar -rf json -rff "target/benchmark-results-$FEEL_VERSION.json"
+
+    - name: Upload benchmark results
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: benchmark-results-${{ inputs.feel-version }}
+        path: target/benchmark-results-*.json
+        if-no-files-found: warn

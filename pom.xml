@@ -33,7 +33,7 @@
         <dependency>
             <groupId>org.camunda.feel</groupId>
             <artifactId>feel-engine</artifactId>
-            <version>1.22.1</version>
+            <version>${feel.version}</version>
         </dependency>
 
     </dependencies>
@@ -44,6 +44,8 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Can be overridden on the command line: -Dfeel.version=1.19.0 -->
+        <feel.version>1.22.1</feel.version>
         <jmh.version>1.37</jmh.version>
         <jmh.generator>default</jmh.generator>  <!-- or "asm", or "reflection" -->
         <javac.target>1.8</javac.target>
